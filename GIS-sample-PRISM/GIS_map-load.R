@@ -10,18 +10,22 @@
 #create list of all objects currently there
 # freeze<-ls()
 
+###TO DO: Add dur_mean for growing season duration updated
+
 # install.packages("rgdal")
 setwd(paste(datadir,"/../environment",sep=""))
 
-# #USA National Land Cover from USGS. Projection, extent data read in automatically
-landcover<-raster("nlcd_2001_landcover_2011_edition_2014_10_10/nlcd_2001_landcover_2011_edition_2014_10_10.img")
-# CRS.landcover<-"+proj=aea +lat_0=23 +lon_0=-96 +x_0=0 +y_0=0 +6378137 +ellps=GRS80 +datum=NAD83 +no_defs"
+# # #USA National Land Cover from USGS. Projection, extent data read in automatically ----
+# landcover<-raster("nlcd_2001_landcover_2011_edition_2014_10_10/nlcd_2001_landcover_2011_edition_2014_10_10.img")
+# # CRS.landcover<-"+proj=aea +lat_0=23 +lon_0=-96 +x_0=0 +y_0=0 +6378137 +ellps=GRS80 +datum=NAD83 +no_defs"
 
-# #Net Primary Productivity, from CIESIN. Extent, projection, etc. read in automatically.
-productivity<-raster("npp-geotiff/npp_geotiff.tif") 
+# Growing Season Duration, map already processed a earlier porcupine project ------
+
+# #Net Primary Productivity, from CIESIN. Extent, projection, etc. read in automatically. -----
+# productivity<-raster("npp-geotiff/npp_geotiff.tif") 
 # CRS.productivity<-"+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs"
 
-# #PRISM Data. Projection, extent, coordinate reference, etc read in automatically. 
+# #PRISM Data. Projection, extent, coordinate reference, etc read in automatically. ------
 # prism_files<-list.files(paste(getwd(),"/prism/",sep=""),full.names=TRUE)
 # for(i in 1:length(prism_files)){
 #   prism_files[i]<-list.files(prism_files[i],full.names=TRUE,pattern = "\\.bil$")
@@ -33,17 +37,17 @@ productivity<-raster("npp-geotiff/npp_geotiff.tif")
 #                 "vapor_pressure_max","vapor_pressure_min")
 # # CRS.prism<-"+proj=longlat +ellps=GRS80 +datum=NAD83 +no_defs"
 #read in projected files
-prism<-list.files(getwd(),pattern = "^prism-proj*.*\\.tif$") %>% stack
+# prism<-list.files(getwd(),pattern = "^prism-proj*.*\\.tif$") %>% stack
 
-# #Phenology from eMODIS. Projection, etc. info included on load.
-# phenology<- list.files(getwd(),pattern = "\\.grd$") %>% stack
-# phen_names<-c("NDVI_amplitude","growing_season_duration","season_end_NDVI","season_end_time","NDVI_max",
-#               "NDVI_max_time","season_start_NDVI","season_start_time","NDVI_cumulative")
-# names(phenology)<-phen_names
-#read in projected files 
-phenology<-list.files(getwd(),pattern = "^phenology_proj*.*\\.tif$") %>% stack
+# # #Early Draft: Phenology from eMODIS. Projection, etc. info included on load.
+# # phenology<- list.files(getwd(),pattern = "\\.grd$") %>% stack
+# # phen_names<-c("NDVI_amplitude","growing_season_duration","season_end_NDVI","season_end_time","NDVI_max",
+# #               "NDVI_max_time","season_start_NDVI","season_start_time","NDVI_cumulative")
+# # names(phenology)<-phen_names
+# #read in projected files 
+# phenology<-list.files(getwd(),pattern = "^phenology_proj*.*\\.tif$") %>% stack
 
-productivity<-projectRaster(from=productivity,crs=proj4string(landcover))
+# productivity<-projectRaster(from=productivity,crs=proj4string(landcover))
 #reprojecting phenology and prism rasters is slow, don't wish to re-do, work from saved versions above
 # prism<-projectRaster(from=prism,crs=proj4string(landcover),useNA=FALSE) 
 # phenology.proj<-projectRaster(from=phenology,crs=proj4string(landcover))
@@ -59,7 +63,7 @@ productivity<-projectRaster(from=productivity,crs=proj4string(landcover))
 # extent_list<-lapply(extent_objects,extent) %>% 
 #   lapply(.,as.matrix) %>% unlist %>% matrix(.,ncol=length(extent_objects))
 # 
-# # create an extent with the extrem values of your extent
+# # create an extent with the extreme values of your extent
 # best_extent<-extent(min(extent_list[1,]), max(extent_list[3,]),
 #                     min(extent_list[2,]), max(extent_list[4,]))
 # 
@@ -96,11 +100,13 @@ productivity<-projectRaster(from=productivity,crs=proj4string(landcover))
 # plot(landcover)
 # plot(landcover_r)
 
+# Growing Season Duration added later: 
 # environment<-stack(prism_r,productivity_m,phenology_m,landcover_m)
 #for visualization only. seems to have lost a lot of information.
 # writeRaster(environment,filename="environment.tif",progress='text',
 #   bylayer=TRUE,suffix=names(environment),format="GTiff")
-environment<-list.files(getwd(),pattern = "environment*.*\\.tif$") %>% stack
 
+#after doing all that organizing once, you just need to read in the stack of "environment" files in the future:
+environment<-list.files(getwd(),pattern = "environment*.*\\.tif$") %>% stack
 # freeze<-c(freeze,"environment")
 # rm(list = setdiff(ls(),freeze))
